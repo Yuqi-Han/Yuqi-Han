@@ -1,424 +1,130 @@
-name: Build portfolio media
+name: Portfolio link check
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 13 * * 1'
   push:
     branches: [main]
-    paths: [.github/workflows/portfolio.yml]
+    paths: ['README.md', 'assets/**', 'projects.json', 'scripts/**', '.github/workflows/portfolio.yml']
+permissions:
+  contents: read
 jobs:
-  build:
-    if: github.event.before == '51cbcf0f4ac1661a52011cd98c3353e30b95303e'
-    permissions:
-      contents: write
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
-      - name: Render portfolio assets
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify public pages and downloads
+        run: python scripts/verify.py
+      - name: Check navigation, documentation and media
         run: |
-          set -eu
-          mkdir -p assets scripts
-          cat > projects.json <<'FILE'
-          [
-            {
-              "id": 1,
-              "repository": "healthcare-data-quality-framework",
-              "description": "Detect residual identifiers across six synthetic healthcare formats and block unsafe test data releases with Python and SQL.",
-              "topics": [
-                "data-masking",
-                "data-privacy",
-                "data-quality",
-                "healthcare",
-                "python",
-                "sql"
-              ],
-              "pin": 2,
-              "dashboard": "https://yuqi-han.github.io/healthcare-data-quality-framework/"
-            },
-            {
-              "id": 2,
-              "repository": "ai-privacy-governance-monitoring",
-              "description": "Distinguish missing AI scans from zero alerts, then triage potential PHI and PII in four synthetic healthcare workflows.",
-              "topics": [
-                "ai-governance",
-                "data-privacy",
-                "data-quality",
-                "healthcare",
-                "python",
-                "sql"
-              ],
-              "pin": 3,
-              "dashboard": "https://yuqi-han.github.io/ai-privacy-governance-monitoring/"
-            },
-            {
-              "id": 3,
-              "repository": "healthcare-claims-analytics",
-              "description": "Explain changes in synthetic claims spending through enrollment, utilization and cost per service with Power BI and Tableau.",
-              "topics": [
-                "business-intelligence",
-                "claims-analysis",
-                "healthcare",
-                "healthcare-analytics",
-                "power-bi",
-                "tableau"
-              ],
-              "pin": 0,
-              "dashboard": "https://yuqi-han.github.io/healthcare-claims-analytics/"
-            },
-            {
-              "id": 4,
-              "repository": "fhir-prior-authorization",
-              "description": "Reconcile synthetic prior authorization requests with FHIR R4 records to identify missing, duplicate and unlinked submissions.",
-              "topics": [
-                "data-governance",
-                "data-quality",
-                "fhir",
-                "healthcare",
-                "interoperability",
-                "prior-authorization"
-              ],
-              "pin": 0,
-              "dashboard": "https://yuqi-han.github.io/fhir-prior-authorization/"
-            },
-            {
-              "id": 5,
-              "repository": "healthcare-data-engineering-etl-pipeline",
-              "description": "Quarantine invalid claims events, replay corrected batches and reconcile synthetic payments with an auditable ETL pipeline.",
-              "topics": [
-                "data-engineering",
-                "data-quality",
-                "etl",
-                "healthcare",
-                "python",
-                "sql"
-              ],
-              "pin": 0,
-              "dashboard": "https://yuqi-han.github.io/healthcare-data-engineering-etl-pipeline/"
-            },
-            {
-              "id": 6,
-              "repository": "healthcare-data-governance-catalog",
-              "description": "Trace a healthcare access request from catalog ownership and lineage to masking evidence, release decisions and reopened issues.",
-              "topics": [
-                "data-catalog",
-                "data-governance",
-                "data-lineage",
-                "data-privacy",
-                "data-quality",
-                "healthcare",
-                "metadata-management",
-                "python",
-                "sql"
-              ],
-              "pin": 1,
-              "dashboard": "https://yuqi-han.github.io/healthcare-data-governance-catalog/"
-            },
-            {
-              "id": 7,
-              "repository": "healthcare-master-data-management",
-              "description": "Evaluate patient matching across six synthetic feeds, investigate false merges and measure the effect of manual review.",
-              "topics": [
-                "data-governance",
-                "data-quality",
-                "entity-resolution",
-                "healthcare",
-                "master-data-management",
-                "record-linkage"
-              ],
-              "pin": 6,
-              "dashboard": "https://yuqi-han.github.io/healthcare-master-data-management/"
-            },
-            {
-              "id": 8,
-              "repository": "healthcare-responsible-ai-analytics",
-              "description": "Evaluate model calibration, subgroup performance and care management capacity under simulated healthcare data failures.",
-              "topics": [
-                "ai-governance",
-                "healthcare",
-                "healthcare-analytics",
-                "machine-learning",
-                "model-monitoring",
-                "responsible-ai"
-              ],
-              "pin": 0,
-              "dashboard": "https://yuqi-han.github.io/healthcare-responsible-ai-analytics/"
-            },
-            {
-              "id": 9,
-              "repository": "cms-medicare-healthcare-analytics",
-              "description": "Compare actual and standardized Medicare spending using public CMS data and measure hospital rating coverage by facility and discharge.",
-              "topics": [
-                "cms",
-                "data-quality",
-                "healthcare",
-                "healthcare-analytics",
-                "medicare",
-                "power-bi",
-                "tableau"
-              ],
-              "pin": 4,
-              "dashboard": "https://yuqi-han.github.io/cms-medicare-healthcare-analytics/"
-            },
-            {
-              "id": 10,
-              "repository": "healthcare-cloud-data-platform",
-              "description": "Trace synthetic claims from arrival to approved publication and quantify duplicate spending risk with Spark, dbt and Iceberg.",
-              "topics": [
-                "apache-iceberg",
-                "apache-spark",
-                "data-engineering",
-                "data-governance",
-                "dbt",
-                "healthcare",
-                "lakehouse"
-              ],
-              "pin": 5,
-              "dashboard": "https://yuqi-han.github.io/healthcare-cloud-data-platform/"
-            }
-          ]
-          FILE
-          cat > scripts/art.py <<'FILE'
-          """Editorial header and concept map. Run from the profile root."""
-          from pathlib import Path
-          from math import sin, cos, pi
-          import cairosvg
-          out=Path('assets')
-          out.mkdir(exist_ok=True)
-          mint='#70f2cc'
-          blue='#7dcaff'
-          def canvas(w,h):
-              return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs><linearGradient id="bg" x2="1" y2=".55"><stop stop-color="#09182d"/><stop offset="1" stop-color="#113a4c"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#bg)" rx="26"/>'
-          def text(x,y,size,s,c='white',weight=400):
-              return f'<text x="{x}" y="{y}" font-family="DejaVu Sans, sans-serif" font-size="{size}" font-weight="{weight}" fill="{c}">{s}</text>'
-          def line(path,color=mint,width=4):
-              return f'<path d="{path}" fill="none" stroke="{color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="{width}"/>'
-          def dot(x,y,r,c):
-              return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>'
-          def logo(x,y):
-              return f'<g transform="translate({x},{y})">'+line('M0 0 L17 19 L34 0 M17 19 V41 M45 0 V41 M45 20 H73 M73 0 V41',mint,7)+'</g>'
-          def save(name,s):
-              s+='</svg>'
-              (out/(name+'.svg')).write_text(s)
-              cairosvg.svg2png(bytestring=s.encode(),write_to=str(out/(name+'.png')))
-          save('yh',canvas(120,90)+logo(22,24))
-          s=canvas(1600,400)+logo(74,59)+text(185,91,22,'CONNECTICUT    /    HEALTH DATA',mint,700)
-          s+=text(67,213,104,'Yuqi Han','white',700)+text(74,284,43,'Healthcare Data Governance &amp; Analytics','#e6f5ff',700)
-          s+=text(76,348,27,'Data quality    /    Privacy    /    Responsible AI',blue)
-          for x in range(995,1590,24):
-              for y in range(18,397,24):
-                  s+=dot(x,y,1.6,'#306075')
-          for i in range(3):
-              for k in range(38):
-                  a=2*pi*(k+i*.6)/38
-                  x,y=1300+(145+i*47)*cos(a),200+(115+i*43)*sin(a)
-                  s+=dot(round(x,1),round(y,1),3+(k%7==0)*3,[mint,blue,'#7795c4'][i])
-          s+=line('M1300 107 Q1340 134 1375 137 V192 Q1375 250 1300 293 Q1225 250 1225 192 V137 Q1260 134 1300 107Z',mint,7)
-          s+=line('M1258 199 L1288 227 L1345 166','white',10)
-          save('banner',s)
-          s=canvas(1500,628)+text(54,68,35,'How the ten studies fit together','white',700)+text(55,114,24,'Concept map   /   Independent studies grouped by the decision they support',blue)
-          for j,(title,sub,items) in enumerate([
-          ('Can we release it?','GOVERNANCE',['06   Catalog &amp; access','01   Masking checks','02   AI privacy review','07   Patient identity']),
-          ('What changed?','ANALYTICS',['09   Medicare payments','03   Claims spending','04   FHIR intake']),
-          ('Can we rely on it?','ENGINEERING &amp; AI',['05   ETL recovery','10   Lakehouse controls','08   Model review'])]):
-              x=51+470*j
-              c=[mint,blue,'#c5b5ff'][j]
-              s+=line(f'M{x} 165 h430',c,5)+text(x,211,21,sub,c,700)+text(x,266,31,title,'white',700)
-              for k,item in enumerate(items):
-                  s+=text(x,328+54*k,26,item,'#e1f3ff')
-              s+=line(f'M{x+210} 522 v34','#6390a4',3)
-          s+=line('M261 556 H1201','#6390a4',3)+text(356,601,24,'Shared methods   /   SQL checks, exception review and audit evidence',mint)
-          save('map',s)
-          FILE
-          cat > scripts/capture.py <<'FILE'
-          """Capture public read-only views. Run from the profile repository root."""
-          from io import BytesIO
-          import json
-          from pathlib import Path
-          from PIL import Image, ImageDraw, ImageFont
-          from playwright.sync_api import sync_playwright
-          
-          root = Path('assets')
-          root.mkdir(exist_ok=True)
-          routes = [
-              [0, 2, 3],
-              [0, 2, 1, 4],
-              [0, 1, 3, 6],
-              [0, 1, 3, 5],
-              [0, 5, 8, 2],
-              [0, 8, 'rule', 'mask'],
-              [0, 4, 7, 9],
-              [0, 12, 16, 32],
-              [0, 1, 7, 36],
-              [0, 1, 3, 6]
-          ]
-          questions = [
-              "Check the initial hold|Find the cross-record match|Review the recovery run",
-              "Check intake totals|Distinguish missing scans from zero alerts|Inspect the case queue|Check response times",
-              "Read plan payments|Separate enrollment from cost|Check utilization|Inspect data quality",
-              "Review intake|Follow the request|Check FHIR linkage|Trace issues to tickets",
-              "Inspect the batch|Locate an incident|Review the recovery drill|Reconcile the payments",
-              "Open the catalog|Inspect the hold on AR-001|Supply the missing rule|Fail the independent test",
-              "Review matching outcomes|Compare evidence for a pair|Inspect the review desk|Examine golden records",
-              "Read the decision|Inspect calibration|Compare subgroups|Check available review slots",
-              "Review Connecticut|Compare state benchmarks|Inspect payment gaps|Check hospital rating coverage",
-              "Read the ledger|Trace the lake layers|Inspect exceptions|Review release controls"
-          ]
-          font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 21)
-          
-          
-          def frame(page, i, j, label):
-              page.evaluate('window.scrollTo(0,0)')
-              page.wait_for_timeout(480)
-              shot = Image.open(BytesIO(page.screenshot(animations='disabled'))).convert('RGB')
-              if j == 0:
-                  shot.save(root / f'p{i}.png', optimize=True)
-              img = Image.new('RGB', (1080, 768), '#0b2036')
-              img.paste(shot.resize((1080, 712), Image.Resampling.LANCZOS), (0, 56))
-              pen = ImageDraw.Draw(img)
-              pen.text((20, 15), f'YH   /   {i:02d}', fill='#66ebce', font=font)
-              pen.text((165, 15), label, fill='white', font=font)
-              pen.text((990, 15), f'{j+1} / {len(routes[i-1])}', fill='#9fcadd', font=font)
-              return img.quantize(192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-          
-          
-          def record(browser, project):
-              i = project['id']
-              page = browser.new_page(viewport={'width':1440,'height':950})
-              errors = []
-              page.on('pageerror', lambda exc: errors.append(str(exc)))
-              page.set_default_timeout(15000)
-              response = page.goto(project['dashboard'],wait_until='domcontentloaded',timeout=60000)
-              assert response.ok
-              nav = page.locator('nav a' if i == 1 else 'nav button')
-              nav.first.wait_for()
-              frames, texts = [], []
-              for j, (route, label) in enumerate(zip(routes[i-1],questions[i-1].split('|'))):
-                  if route == 'rule':
-                      page.select_option('#lab_stage','Remediated')
-                      assert 'Approved' in page.inner_text('#verdict')
-                  elif route == 'mask':
-                      page.select_option('#lab_env','Test')
-                      page.select_option('#lab_mask','Fail')
-                      assert 'Hold' in page.inner_text('#verdict')
-                  elif route:
-                      nav.nth(route).click()
-                  frames.append(frame(page, i, j, label))
-                  texts.append(page.inner_text('body'))
-              assert len(set(texts)) == len(routes[i-1]) and not errors, (i, errors)
-              dest = root / f'p{i}.gif'
-              frames[0].save(dest, save_all=True, append_images=frames[1:], duration=3100, loop=0)
-              page.set_viewport_size({'width':390,'height':844})
-              page.goto(project['dashboard'],wait_until='domcontentloaded')
-              nav.first.wait_for()
-              page.wait_for_timeout(400)
-              print('CAPTURE',i,dest.stat().st_size,'bytes',len(frames),'views, mobile width',page.evaluate('document.documentElement.scrollWidth'),flush=True)
-              assert page.inner_text('body').strip() and not errors
-              page.close()
-          
-          
-          if __name__ == '__main__':
-              with sync_playwright() as pw:
-                  browser = pw.chromium.launch(channel='chrome')
-                  for project in json.loads(Path('projects.json').read_text()):
-                      record(browser,project)
-                  browser.close()
-          FILE
-          cat > scripts/verify.py <<'FILE'
-          """Verify the public portfolio inventory. No credentials or third-party packages required."""
+          python -m pip install pillow playwright
+          python - <<'PY'
+          import json, re, sys, os, time
           from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
           from urllib.request import urlopen
-          from zipfile import ZipFile
-          from io import BytesIO
-          from xml.etree import ElementTree
-          import json
-          import time
-          
-          inventory = {
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/": ".",
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/incident/": "dashboard.html checkout.csv ai_queue.csv findings.csv inventory.csv decision.csv encounter_findings.csv",
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/replay/": "dashboard.html checkout.csv ai_queue.csv findings.csv inventory.csv decision.csv encounter_findings.csv",
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/refresh/": "dashboard.html checkout.csv ai_queue.csv findings.csv inventory.csv decision.csv encounter_findings.csv",
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/recovery/": "dashboard.html checkout.csv ai_queue.csv findings.csv inventory.csv decision.csv encounter_findings.csv",
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/demo/": "dashboard.html rules.csv exceptions.csv encounters.csv patients.csv",
-              "https://yuqi-han.github.io/healthcare-data-quality-framework/clean/": "dashboard.html rules.csv exceptions.csv encounters.csv patients.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-quality-framework/main/reports/incident/": "findings.csv controls.csv follow_up.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-quality-framework/main/reports/replay/": "decision.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-quality-framework/main/reports/refresh/": "findings.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-quality-framework/main/reports/recovery/": "decision.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-quality-framework/main/config/": "reviews.csv",
-              "https://yuqi-han.github.io/ai-privacy-governance-monitoring/": ".",
-              "https://github.com/Yuqi-Han/ai-privacy-governance-monitoring/archive/refs/heads/": "main.zip",
-              "https://raw.githubusercontent.com/Yuqi-Han/ai-privacy-governance-monitoring/main/reports/": "batches.csv receipts.csv cases.csv history.csv service.csv performance.csv backlog.csv daily.csv weekly.csv monthly.csv project.csv",
-              "https://yuqi-han.github.io/healthcare-claims-analytics/": ". Claims-BI.zip",
-              "https://github.com/Yuqi-Han/healthcare-claims-analytics/raw/refs/heads/main/Tableau/": "Healthcare-Claims-Tableau.twbx",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-claims-analytics/main/Tableau/": "PaymentBridge.csv Reconciliation.csv",
-              "https://yuqi-han.github.io/fhir-prior-authorization/": ". audit.xlsx comparison.csv rules.csv executive.csv quality.csv exceptions.csv tickets.csv sla.csv audit.csv privacy.csv root_cause.csv replay.csv reconciliation.csv mapping.csv missing.csv quarantine.csv trends.csv providers.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/fhir-prior-authorization/main/docs/": "rules.csv reconciliation.csv replay.csv root_cause.csv audit.csv quality.csv mapping.csv quarantine.csv sla.csv exceptions.csv tickets.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/fhir-prior-authorization/main/": "lineage.csv",
-              "https://yuqi-han.github.io/healthcare-data-engineering-etl-pipeline/": ". audit.xlsx bridge.csv operations.csv holds.csv privacy.csv incidents.csv remediation.csv reprocessing.csv mart.csv trace.csv recovery.csv controls.csv sla.csv sources.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-engineering-etl-pipeline/main/docs/": "audit.xlsx reprocessing.csv recovery.csv remediation.csv sla.csv mart.csv",
-              "https://yuqi-han.github.io/healthcare-data-governance-catalog/": ". governance.xlsx domains.csv sources.csv assets.csv fields.csv terms.csv controls.csv issues.csv access_log.csv audit.csv lineage.csv impact.csv score.csv critical.csv policies.csv tickets.csv trends.csv decisions.csv mapping.csv risk.csv quality.csv unresolved.csv register.csv raci.csv lifecycle.csv changes.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-data-governance-catalog/main/docs/": "governance.xlsx critical.csv sources.csv lineage.csv controls.csv issues.csv",
-              "https://yuqi-han.github.io/healthcare-master-data-management/": ". identity.xlsx bundle.json summary.csv benchmark.csv thresholds.csv quality.csv weights.csv inputs.csv normalized.csv pairs.csv audit.csv replay.csv errors.csv truth.csv golden.csv crosswalk.csv survivorship.csv queue.csv case_events.csv progress.csv after_masters.csv after_crosswalk.csv after_donors.csv changes.csv policies.csv splits.csv seeds.csv intervals.csv tuning.csv calibration.csv privacy.csv legacy.csv controls.csv exchange.csv operations.csv lineage.csv batches.csv bi.csv performance.csv cohorts.csv reconciliation.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-master-data-management/main/docs/": "identity.xlsx progress.csv errors.csv controls.csv cohorts.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-master-data-management/main/": "performance.csv",
-              "https://yuqi-han.github.io/healthcare-responsible-ai-analytics/": ". risk.xlsx cohorts.csv tuning.csv coefficients.csv contract.csv models.csv calibration.csv subgroups.csv gaps.csv lift.csv thresholds.csv importance.csv risk_bands.csv capacity.csv quality.csv periods.csv edits.csv pr_curve.csv checks.csv actions.csv calibration_error.csv scenario_cost.csv loss.csv case_mix.csv source_quality.csv controls.csv quantiles.csv uncertainty.csv drift.csv bins.csv cases.csv explanations.csv scenarios.csv eda.csv correlations.csv flags.csv coverage.csv policy.csv bi.csv features.csv topk.csv paired.csv retests.csv intersections.csv trials.csv diagnostics.csv tickets.csv sensitivity.csv queue.csv inventory.csv ranking.csv events_log.csv faults.csv privacy.csv validation_summary.csv settings.csv drivers.csv monthly.csv repaired.csv verdict.csv lifecycle.csv framework.csv manifest.csv reconciliation.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-responsible-ai-analytics/main/docs/": "trials.csv retests.csv queue.csv paired.csv inventory.csv events_log.csv verdict.csv manifest.csv",
-              "https://yuqi-han.github.io/cms-medicare-healthcare-analytics/": ". Medicare.twbx Medicare-PowerBI.zip release_manifest.json medicare.xlsx sources.csv panel.csv excluded.csv services.csv bi.csv age_bands.csv new_england.csv benchmarks.csv ranks.csv spreads.csv movement.csv growth.csv service_gaps.csv associations.csv decomposition.csv readmission.csv activity.csv counties.csv ct_regions.csv boundaries.csv coverage.csv sensitivity.csv hospitals.csv ct_hospitals.csv hospital_states.csv payment_mix.csv linkage.csv unlinked.csv kind.csv ownership.csv emergency.csv ratings.csv hospital_bands.csv suppression.csv checks.csv probes.csv incidents.csv lineage.csv definitions.csv exposure.csv adjusted.csv peers.csv bridge.csv missingness.csv rating_review.csv catalog.csv actions.csv reconciliation.csv portfolio.csv",
-              "https://data.cms.gov/sites/default/files/2026-04/cc600d1e-d475-4b0e-80dc-1f64c01ca68c/": "2014-2024%20Original%20Medicare%20Geographic%20Variation%20Public%20Use%20File.csv",
-              "https://data.cms.gov/sites/default/files/2026-04/d9525c59-002b-45b3-af22-c81061a62dcd/": "mup_inp_ry26_p04_v10_dy24_prv.csv",
-              "https://data.cms.gov/provider-data/sites/default/files/resources/d3bf87c5505155f549d603688414f3c6_1793059553/": "Hospital_General_Information_2.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/cms-medicare-healthcare-analytics/main/docs/": "Medicare.twbx Medicare-PowerBI.zip bi.csv sensitivity.csv unlinked.csv checks.csv probes.csv missingness.csv catalog.csv actions.csv",
-              "https://yuqi-han.github.io/healthcare-cloud-data-platform/": ". lakehouse.xlsx Lakehouse.twbx Lakehouse-PowerBI.zip release_manifest.json batches.csv exceptions.csv registry.csv events.csv checks.csv controls.csv partitions.csv privacy.csv all_findings.csv gold.csv monthly.csv service_rank.csv provider_audit.csv scans.csv cohort.csv geography.csv entities.csv changes.csv benchmark.csv snapshot_compare.csv health.csv incidents.csv validation.csv masking.csv lineage.csv thresholds.csv drills.csv architecture.csv",
-              "https://raw.githubusercontent.com/Yuqi-Han/healthcare-cloud-data-platform/main/docs/": "controls.csv checks.csv drills.csv lineage.csv incidents.csv all_findings.csv benchmark.csv",
-          }
-          urls = [base + ('' if file == '.' else file)
-                  for base, files in inventory.items() for file in files.split()]
-          
-          
-          def check(url):
-              for attempt in range(3):
+          from urllib.parse import urljoin, urlparse
+          from PIL import Image
+          from playwright.sync_api import sync_playwright
+          sys.path.insert(0, 'scripts')
+          from verify import urls, check
+          raw = 'https://raw.githubusercontent.com/Yuqi-Han/'
+          assets = raw + 'Yuqi-Han/main/assets/'
+          profile = Path('README.md').read_text()
+          projects = json.loads(Path('projects.json').read_text())
+          assert len(projects) == 10 and profile.count('```mermaid') == 2
+          def fetch(url):
+              for a in range(3):
                   try:
-                      with urlopen(url, timeout=55) as response:
-                          assert response.status == 200, response.status
-                          data = response.read()
-                      assert data, 'empty response'
-                      html = b'<html' in data[:1024].lower()
-                      if url.endswith(('/', '.html')):
-                          assert html and b'<title' in data.lower(), 'missing page'
+                      with urlopen(url, timeout=40) as r:
+                          assert r.status == 200
+                          return r.read()
+                  except Exception:
+                      if a == 2:
+                          raise
+                      time.sleep(3)
+          def asset(p):
+              if p.suffix in ('.gif', '.png'):
+                  with Image.open(p) as im:
+                      if p.suffix == '.gif':
+                          assert im.n_frames >= 3 and p.stat().st_size < 3000000
+                      for j in range(im.n_frames):
+                          im.seek(j)
+                          im.load()
+              assert fetch(assets+p.name) == p.read_bytes(), p
+          links = set()
+          def inspect_md(md, base):
+              assert md.count('```') % 2 == 0
+              for link in re.findall(r'\]\(([^)\s]+)\)', md):
+                  if link.startswith(('#','mailto:')):
+                      continue
+                  if link.startswith('https://github.com/Yuqi-Han/') and '/blob/main/' in link:
+                      link = link.replace('https://github.com/Yuqi-Han/',raw).replace('/blob/main/','/main/')
+                  if link.startswith('http') and not link.startswith((raw,'https://yuqi-han.github.io/')):
+                      continue
+                  if link.rstrip('/') in ('sql','models'):
+                      links.add(base.replace(raw,'https://github.com/Yuqi-Han/').replace('/main/','/tree/main/')+link.rstrip('/'))
+                  else:
+                      links.add(urljoin(base,link))
+          inspect_md(profile,raw+'Yuqi-Han/main/')
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              list(pool.map(asset,Path('assets').glob('*.*')))
+          print('Published media verified', len(list(Path('assets').glob('*.*'))),flush=True)
+          discovered = set()
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(channel='chrome')
+              for p in projects:
+                  i=p['id']
+                  base=raw+p['repository']+'/main/'
+                  md=fetch(base+'README.md').decode()
+                  assert p['dashboard'] in profile and p['dashboard'] in md
+                  assert assets+f'p{i}.gif' in md and '```mermaid' in md
+                  inspect_md(md,base)
+                  tab=b.new_page(viewport={'width':1440,'height':950})
+                  errors=[]
+                  tab.on('pageerror',lambda e: errors.append(str(e)))
+                  tab.goto(p['dashboard'],wait_until='domcontentloaded',timeout=60000)
+                  nav=tab.locator('nav a' if i == 1 else 'nav button')
+                  nav.first.wait_for()
+                  count=nav.count()
+                  targets=[nav.nth(j).get_attribute('href') for j in range(count)] if i == 1 else []
+                  landing=tab.url
+                  assert count >= 3
+                  for j in range(count):
+                      if i == 1:
+                          tab.goto(urljoin(landing,targets[j]),wait_until='domcontentloaded')
                       else:
-                          assert not html, 'unexpected HTML'
-                      if url.endswith(('.zip', '.xlsx', '.twbx')):
-                          with ZipFile(BytesIO(data)) as z:
-                              assert z.namelist() and z.testzip() is None, 'archive error'
-                              if url.endswith('.xlsx'):
-                                  ElementTree.fromstring(z.read('xl/workbook.xml'))
-                              if url.endswith('.twbx'):
-                                  book = next(n for n in z.namelist() if n.endswith('.twb'))
-                                  assert ElementTree.fromstring(z.read(book)).tag == 'workbook'
-                              if url.endswith(('PowerBI.zip','Claims-BI.zip')):
-                                  assert any(n.lower().endswith('.pbip') for n in z.namelist()), 'missing PBIP'
-                      if url.endswith('.json'):
-                          json.loads(data)
-                      if url.endswith('.csv'):
-                          assert b',' in data[:8192] or b'\n' in data[:8192], 'missing header'
-                      return f'OK {len(data)} {url}'
-                  except Exception as e:
-                      error = repr(e)
-                      time.sleep(1 + attempt)
-              return f'FAIL {url} {error}'
-          
-          
-          if __name__ == '__main__':
-              with ThreadPoolExecutor(max_workers=6) as pool:
-                  results = list(pool.map(check, urls))
-              for result in results:
-                  print(result)
-              failed = sum(r.startswith('FAIL') for r in results)
-              print(f'{len(results)} checked, {failed} failed')
-              raise SystemExit(bool(failed))
-          FILE
-          python -m pip install pillow playwright cairosvg
-          python scripts/art.py
-          python scripts/capture.py
-          git add projects.json scripts/art.py scripts/capture.py scripts/verify.py assets/banner.* assets/map.* assets/yh.* assets/p{1..10}.{gif,png}
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish portfolio graphics and ten live dashboard walkthroughs"
-          git push origin HEAD:main
+                          nav.nth(j).click(timeout=10000)
+                      tab.wait_for_timeout(130)
+                      for u in tab.locator('a[href]').evaluate_all('els=>els.map(e=>e.href)'):
+                          if u.startswith(('https://yuqi-han.github.io/',raw,'https://data.cms.gov/','https://github.com/Yuqi-Han/')) and u.lower().endswith(('.csv','.xlsx','.zip','.twbx','.json','.pdf','.html')):
+                              discovered.add(u)
+                  tab.set_viewport_size({'width':390,'height':844})
+                  tab.goto(p['dashboard'],wait_until='domcontentloaded')
+                  nav.first.wait_for()
+                  tab.wait_for_timeout(450)
+                  assert not errors and tab.evaluate('document.documentElement.scrollWidth<=innerWidth'), (i,errors)
+                  print('AUDIT',i,count,'views + mobile landing',flush=True)
+                  tab.close()
+              b.close()
+          extra=(links|discovered)-set(urls)
+          def test(u):
+              if u.lower().endswith(('.csv','.xlsx','.zip','.twbx','.json','.pdf','.html','.png','.gif')):
+                  return check(u)
+              try:
+                  assert fetch(u)
+                  return 'OK '+u
+              except Exception as exc:
+                  return f'FAIL {u} {exc}'
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              failures=[x for x in pool.map(test,sorted(extra)) if x.startswith('FAIL')]
+          print('Discovered',len(discovered),'live links and tested',len(extra),'additional addresses')
+          for f in failures:
+              print(f)
+          assert not failures
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print(f'Passed {len(urls)} baseline checks and {len(extra)} additional URLs across ten dashboards. Desktop BI rendering requires separate validation.',file=f)
+          PY
