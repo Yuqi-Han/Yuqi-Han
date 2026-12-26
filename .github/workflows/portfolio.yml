@@ -1,18 +1,327 @@
-name: Portfolio link check
+name: Build portfolio media
 on:
-  workflow_dispatch:
   push:
     branches: [main]
-    paths: [README.md, .github/workflows/portfolio.yml]
-permissions: {}
+    paths: [.github/workflows/portfolio.yml]
 jobs:
-  verify:
+  build:
+    if: github.event.before == '51cbcf0f4ac1661a52011cd98c3353e30b95303e'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Validate dashboards and downloadable files
+      - uses: actions/checkout@v4
+      - name: Render portfolio assets
         run: |
-          python3 - <<'PY'
+          set -eu
+          mkdir -p assets scripts
+          cat > projects.json <<'FILE'
+          [
+            {
+              "id": 1,
+              "repository": "healthcare-data-quality-framework",
+              "description": "Detect residual identifiers across six synthetic healthcare formats and block unsafe test data releases with Python and SQL.",
+              "topics": [
+                "data-masking",
+                "data-privacy",
+                "data-quality",
+                "healthcare",
+                "python",
+                "sql"
+              ],
+              "pin": 2,
+              "dashboard": "https://yuqi-han.github.io/healthcare-data-quality-framework/"
+            },
+            {
+              "id": 2,
+              "repository": "ai-privacy-governance-monitoring",
+              "description": "Distinguish missing AI scans from zero alerts, then triage potential PHI and PII in four synthetic healthcare workflows.",
+              "topics": [
+                "ai-governance",
+                "data-privacy",
+                "data-quality",
+                "healthcare",
+                "python",
+                "sql"
+              ],
+              "pin": 3,
+              "dashboard": "https://yuqi-han.github.io/ai-privacy-governance-monitoring/"
+            },
+            {
+              "id": 3,
+              "repository": "healthcare-claims-analytics",
+              "description": "Explain changes in synthetic claims spending through enrollment, utilization and cost per service with Power BI and Tableau.",
+              "topics": [
+                "business-intelligence",
+                "claims-analysis",
+                "healthcare",
+                "healthcare-analytics",
+                "power-bi",
+                "tableau"
+              ],
+              "pin": 0,
+              "dashboard": "https://yuqi-han.github.io/healthcare-claims-analytics/"
+            },
+            {
+              "id": 4,
+              "repository": "fhir-prior-authorization",
+              "description": "Reconcile synthetic prior authorization requests with FHIR R4 records to identify missing, duplicate and unlinked submissions.",
+              "topics": [
+                "data-governance",
+                "data-quality",
+                "fhir",
+                "healthcare",
+                "interoperability",
+                "prior-authorization"
+              ],
+              "pin": 0,
+              "dashboard": "https://yuqi-han.github.io/fhir-prior-authorization/"
+            },
+            {
+              "id": 5,
+              "repository": "healthcare-data-engineering-etl-pipeline",
+              "description": "Quarantine invalid claims events, replay corrected batches and reconcile synthetic payments with an auditable ETL pipeline.",
+              "topics": [
+                "data-engineering",
+                "data-quality",
+                "etl",
+                "healthcare",
+                "python",
+                "sql"
+              ],
+              "pin": 0,
+              "dashboard": "https://yuqi-han.github.io/healthcare-data-engineering-etl-pipeline/"
+            },
+            {
+              "id": 6,
+              "repository": "healthcare-data-governance-catalog",
+              "description": "Trace a healthcare access request from catalog ownership and lineage to masking evidence, release decisions and reopened issues.",
+              "topics": [
+                "data-catalog",
+                "data-governance",
+                "data-lineage",
+                "data-privacy",
+                "data-quality",
+                "healthcare",
+                "metadata-management",
+                "python",
+                "sql"
+              ],
+              "pin": 1,
+              "dashboard": "https://yuqi-han.github.io/healthcare-data-governance-catalog/"
+            },
+            {
+              "id": 7,
+              "repository": "healthcare-master-data-management",
+              "description": "Evaluate patient matching across six synthetic feeds, investigate false merges and measure the effect of manual review.",
+              "topics": [
+                "data-governance",
+                "data-quality",
+                "entity-resolution",
+                "healthcare",
+                "master-data-management",
+                "record-linkage"
+              ],
+              "pin": 6,
+              "dashboard": "https://yuqi-han.github.io/healthcare-master-data-management/"
+            },
+            {
+              "id": 8,
+              "repository": "healthcare-responsible-ai-analytics",
+              "description": "Evaluate model calibration, subgroup performance and care management capacity under simulated healthcare data failures.",
+              "topics": [
+                "ai-governance",
+                "healthcare",
+                "healthcare-analytics",
+                "machine-learning",
+                "model-monitoring",
+                "responsible-ai"
+              ],
+              "pin": 0,
+              "dashboard": "https://yuqi-han.github.io/healthcare-responsible-ai-analytics/"
+            },
+            {
+              "id": 9,
+              "repository": "cms-medicare-healthcare-analytics",
+              "description": "Compare actual and standardized Medicare spending using public CMS data and measure hospital rating coverage by facility and discharge.",
+              "topics": [
+                "cms",
+                "data-quality",
+                "healthcare",
+                "healthcare-analytics",
+                "medicare",
+                "power-bi",
+                "tableau"
+              ],
+              "pin": 4,
+              "dashboard": "https://yuqi-han.github.io/cms-medicare-healthcare-analytics/"
+            },
+            {
+              "id": 10,
+              "repository": "healthcare-cloud-data-platform",
+              "description": "Trace synthetic claims from arrival to approved publication and quantify duplicate spending risk with Spark, dbt and Iceberg.",
+              "topics": [
+                "apache-iceberg",
+                "apache-spark",
+                "data-engineering",
+                "data-governance",
+                "dbt",
+                "healthcare",
+                "lakehouse"
+              ],
+              "pin": 5,
+              "dashboard": "https://yuqi-han.github.io/healthcare-cloud-data-platform/"
+            }
+          ]
+          FILE
+          cat > scripts/art.py <<'FILE'
+          """Editorial header and concept map. Run from the profile root."""
+          from pathlib import Path
+          from math import sin, cos, pi
+          import cairosvg
+          out=Path('assets')
+          out.mkdir(exist_ok=True)
+          mint='#70f2cc'
+          blue='#7dcaff'
+          def canvas(w,h):
+              return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs><linearGradient id="bg" x2="1" y2=".55"><stop stop-color="#09182d"/><stop offset="1" stop-color="#113a4c"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#bg)" rx="26"/>'
+          def text(x,y,size,s,c='white',weight=400):
+              return f'<text x="{x}" y="{y}" font-family="DejaVu Sans, sans-serif" font-size="{size}" font-weight="{weight}" fill="{c}">{s}</text>'
+          def line(path,color=mint,width=4):
+              return f'<path d="{path}" fill="none" stroke="{color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="{width}"/>'
+          def dot(x,y,r,c):
+              return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>'
+          def logo(x,y):
+              return f'<g transform="translate({x},{y})">'+line('M0 0 L17 19 L34 0 M17 19 V41 M45 0 V41 M45 20 H73 M73 0 V41',mint,7)+'</g>'
+          def save(name,s):
+              s+='</svg>'
+              (out/(name+'.svg')).write_text(s)
+              cairosvg.svg2png(bytestring=s.encode(),write_to=str(out/(name+'.png')))
+          save('yh',canvas(120,90)+logo(22,24))
+          s=canvas(1600,400)+logo(74,59)+text(185,91,22,'CONNECTICUT    /    HEALTH DATA',mint,700)
+          s+=text(67,213,104,'Yuqi Han','white',700)+text(74,284,43,'Healthcare Data Governance &amp; Analytics','#e6f5ff',700)
+          s+=text(76,348,27,'Data quality    /    Privacy    /    Responsible AI',blue)
+          for x in range(995,1590,24):
+              for y in range(18,397,24):
+                  s+=dot(x,y,1.6,'#306075')
+          for i in range(3):
+              for k in range(38):
+                  a=2*pi*(k+i*.6)/38
+                  x,y=1300+(145+i*47)*cos(a),200+(115+i*43)*sin(a)
+                  s+=dot(round(x,1),round(y,1),3+(k%7==0)*3,[mint,blue,'#7795c4'][i])
+          s+=line('M1300 107 Q1340 134 1375 137 V192 Q1375 250 1300 293 Q1225 250 1225 192 V137 Q1260 134 1300 107Z',mint,7)
+          s+=line('M1258 199 L1288 227 L1345 166','white',10)
+          save('banner',s)
+          s=canvas(1500,628)+text(54,68,35,'How the ten studies fit together','white',700)+text(55,114,24,'Concept map   /   Independent studies grouped by the decision they support',blue)
+          for j,(title,sub,items) in enumerate([
+          ('Can we release it?','GOVERNANCE',['06   Catalog &amp; access','01   Masking checks','02   AI privacy review','07   Patient identity']),
+          ('What changed?','ANALYTICS',['09   Medicare payments','03   Claims spending','04   FHIR intake']),
+          ('Can we rely on it?','ENGINEERING &amp; AI',['05   ETL recovery','10   Lakehouse controls','08   Model review'])]):
+              x=51+470*j
+              c=[mint,blue,'#c5b5ff'][j]
+              s+=line(f'M{x} 165 h430',c,5)+text(x,211,21,sub,c,700)+text(x,266,31,title,'white',700)
+              for k,item in enumerate(items):
+                  s+=text(x,328+54*k,26,item,'#e1f3ff')
+              s+=line(f'M{x+210} 522 v34','#6390a4',3)
+          s+=line('M261 556 H1201','#6390a4',3)+text(356,601,24,'Shared methods   /   SQL checks, exception review and audit evidence',mint)
+          save('map',s)
+          FILE
+          cat > scripts/capture.py <<'FILE'
+          """Capture public read-only views. Run from the profile repository root."""
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          from playwright.sync_api import sync_playwright
+          
+          root = Path('assets')
+          root.mkdir(exist_ok=True)
+          routes = [
+              [0, 2, 3],
+              [0, 2, 1, 4],
+              [0, 1, 3, 6],
+              [0, 1, 3, 5],
+              [0, 5, 8, 2],
+              [0, 8, 'rule', 'mask'],
+              [0, 4, 7, 9],
+              [0, 12, 16, 32],
+              [0, 1, 7, 36],
+              [0, 1, 3, 6]
+          ]
+          questions = [
+              "Check the initial hold|Find the cross-record match|Review the recovery run",
+              "Check intake totals|Distinguish missing scans from zero alerts|Inspect the case queue|Check response times",
+              "Read plan payments|Separate enrollment from cost|Check utilization|Inspect data quality",
+              "Review intake|Follow the request|Check FHIR linkage|Trace issues to tickets",
+              "Inspect the batch|Locate an incident|Review the recovery drill|Reconcile the payments",
+              "Open the catalog|Inspect the hold on AR-001|Supply the missing rule|Fail the independent test",
+              "Review matching outcomes|Compare evidence for a pair|Inspect the review desk|Examine golden records",
+              "Read the decision|Inspect calibration|Compare subgroups|Check available review slots",
+              "Review Connecticut|Compare state benchmarks|Inspect payment gaps|Check hospital rating coverage",
+              "Read the ledger|Trace the lake layers|Inspect exceptions|Review release controls"
+          ]
+          font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 21)
+          
+          
+          def frame(page, i, j, label):
+              page.evaluate('window.scrollTo(0,0)')
+              page.wait_for_timeout(480)
+              shot = Image.open(BytesIO(page.screenshot(animations='disabled'))).convert('RGB')
+              if j == 0:
+                  shot.save(root / f'p{i}.png', optimize=True)
+              img = Image.new('RGB', (1080, 768), '#0b2036')
+              img.paste(shot.resize((1080, 712), Image.Resampling.LANCZOS), (0, 56))
+              pen = ImageDraw.Draw(img)
+              pen.text((20, 15), f'YH   /   {i:02d}', fill='#66ebce', font=font)
+              pen.text((165, 15), label, fill='white', font=font)
+              pen.text((990, 15), f'{j+1} / {len(routes[i-1])}', fill='#9fcadd', font=font)
+              return img.quantize(192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+          
+          
+          def record(browser, project):
+              i = project['id']
+              page = browser.new_page(viewport={'width':1440,'height':950})
+              errors = []
+              page.on('pageerror', lambda exc: errors.append(str(exc)))
+              page.set_default_timeout(15000)
+              response = page.goto(project['dashboard'],wait_until='domcontentloaded',timeout=60000)
+              assert response.ok
+              nav = page.locator('nav a' if i == 1 else 'nav button')
+              nav.first.wait_for()
+              frames, texts = [], []
+              for j, (route, label) in enumerate(zip(routes[i-1],questions[i-1].split('|'))):
+                  if route == 'rule':
+                      page.select_option('#lab_stage','Remediated')
+                      assert 'Approved' in page.inner_text('#verdict')
+                  elif route == 'mask':
+                      page.select_option('#lab_env','Test')
+                      page.select_option('#lab_mask','Fail')
+                      assert 'Hold' in page.inner_text('#verdict')
+                  elif route:
+                      nav.nth(route).click()
+                  frames.append(frame(page, i, j, label))
+                  texts.append(page.inner_text('body'))
+              assert len(set(texts)) == len(routes[i-1]) and not errors, (i, errors)
+              dest = root / f'p{i}.gif'
+              frames[0].save(dest, save_all=True, append_images=frames[1:], duration=3100, loop=0)
+              page.set_viewport_size({'width':390,'height':844})
+              page.goto(project['dashboard'],wait_until='domcontentloaded')
+              nav.first.wait_for()
+              page.wait_for_timeout(400)
+              print('CAPTURE',i,dest.stat().st_size,'bytes',len(frames),'views, mobile width',page.evaluate('document.documentElement.scrollWidth'),flush=True)
+              assert page.inner_text('body').strip() and not errors
+              page.close()
+          
+          
+          if __name__ == '__main__':
+              with sync_playwright() as pw:
+                  browser = pw.chromium.launch(channel='chrome')
+                  for project in json.loads(Path('projects.json').read_text()):
+                      record(browser,project)
+                  browser.close()
+          FILE
+          cat > scripts/verify.py <<'FILE'
           """Verify the public portfolio inventory. No credentials or third-party packages required."""
           from concurrent.futures import ThreadPoolExecutor
           from urllib.request import urlopen
@@ -106,4 +415,10 @@ jobs:
               failed = sum(r.startswith('FAIL') for r in results)
               print(f'{len(results)} checked, {failed} failed')
               raise SystemExit(bool(failed))
-          PY
+          FILE
+          python -m pip install pillow playwright cairosvg
+          python scripts/art.py
+          python scripts/capture.py
+          git add projects.json scripts/art.py scripts/capture.py scripts/verify.py assets/banner.* assets/map.* assets/yh.* assets/p{1..10}.{gif,png}
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish portfolio graphics and ten live dashboard walkthroughs"
+          git push origin HEAD:main
