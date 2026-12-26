@@ -1,0 +1,157 @@
+[
+  {
+    "id": 1,
+    "repository": "healthcare-data-quality-framework",
+    "description": "Detect residual identifiers across six synthetic healthcare formats and block unsafe test data releases with Python and SQL.",
+    "topics": [
+      "data-masking",
+      "data-privacy",
+      "data-quality",
+      "healthcare",
+      "python",
+      "sql"
+    ],
+    "pin": 2,
+    "dashboard": "https://yuqi-han.github.io/healthcare-data-quality-framework/"
+  },
+  {
+    "id": 2,
+    "repository": "ai-privacy-governance-monitoring",
+    "description": "Distinguish missing AI scans from zero alerts, then triage potential PHI and PII in four synthetic healthcare workflows.",
+    "topics": [
+      "ai-governance",
+      "data-privacy",
+      "data-quality",
+      "healthcare",
+      "python",
+      "sql"
+    ],
+    "pin": 3,
+    "dashboard": "https://yuqi-han.github.io/ai-privacy-governance-monitoring/"
+  },
+  {
+    "id": 3,
+    "repository": "healthcare-claims-analytics",
+    "description": "Explain changes in synthetic claims spending through enrollment, utilization and cost per service with Power BI and Tableau.",
+    "topics": [
+      "business-intelligence",
+      "claims-analysis",
+      "healthcare",
+      "healthcare-analytics",
+      "power-bi",
+      "tableau"
+    ],
+    "pin": 0,
+    "dashboard": "https://yuqi-han.github.io/healthcare-claims-analytics/"
+  },
+  {
+    "id": 4,
+    "repository": "fhir-prior-authorization",
+    "description": "Reconcile synthetic prior authorization requests with FHIR R4 records to identify missing, duplicate and unlinked submissions.",
+    "topics": [
+      "data-governance",
+      "data-quality",
+      "fhir",
+      "healthcare",
+      "interoperability",
+      "prior-authorization"
+    ],
+    "pin": 0,
+    "dashboard": "https://yuqi-han.github.io/fhir-prior-authorization/"
+  },
+  {
+    "id": 5,
+    "repository": "healthcare-data-engineering-etl-pipeline",
+    "description": "Quarantine invalid claims events, replay corrected batches and reconcile synthetic payments with an auditable ETL pipeline.",
+    "topics": [
+      "data-engineering",
+      "data-quality",
+      "etl",
+      "healthcare",
+      "python",
+      "sql"
+    ],
+    "pin": 0,
+    "dashboard": "https://yuqi-han.github.io/healthcare-data-engineering-etl-pipeline/"
+  },
+  {
+    "id": 6,
+    "repository": "healthcare-data-governance-catalog",
+    "description": "Trace a healthcare access request from catalog ownership and lineage to masking evidence, release decisions and reopened issues.",
+    "topics": [
+      "data-catalog",
+      "data-governance",
+      "data-lineage",
+      "data-privacy",
+      "data-quality",
+      "healthcare",
+      "metadata-management",
+      "python",
+      "sql"
+    ],
+    "pin": 1,
+    "dashboard": "https://yuqi-han.github.io/healthcare-data-governance-catalog/"
+  },
+  {
+    "id": 7,
+    "repository": "healthcare-master-data-management",
+    "description": "Evaluate patient matching across six synthetic feeds, investigate false merges and measure the effect of manual review.",
+    "topics": [
+      "data-governance",
+      "data-quality",
+      "entity-resolution",
+      "healthcare",
+      "master-data-management",
+      "record-linkage"
+    ],
+    "pin": 6,
+    "dashboard": "https://yuqi-han.github.io/healthcare-master-data-management/"
+  },
+  {
+    "id": 8,
+    "repository": "healthcare-responsible-ai-analytics",
+    "description": "Evaluate model calibration, subgroup performance and care management capacity under simulated healthcare data failures.",
+    "topics": [
+      "ai-governance",
+      "healthcare",
+      "healthcare-analytics",
+      "machine-learning",
+      "model-monitoring",
+      "responsible-ai"
+    ],
+    "pin": 0,
+    "dashboard": "https://yuqi-han.github.io/healthcare-responsible-ai-analytics/"
+  },
+  {
+    "id": 9,
+    "repository": "cms-medicare-healthcare-analytics",
+    "description": "Compare actual and standardized Medicare spending using public CMS data and measure hospital rating coverage by facility and discharge.",
+    "topics": [
+      "cms",
+      "data-quality",
+      "healthcare",
+      "healthcare-analytics",
+      "medicare",
+      "power-bi",
+      "tableau"
+    ],
+    "pin": 4,
+    "dashboard": "https://yuqi-han.github.io/cms-medicare-healthcare-analytics/"
+  },
+  {
+    "id": 10,
+    "repository": "healthcare-cloud-data-platform",
+    "description": "Trace synthetic claims from arrival to approved publication and quantify duplicate spending risk with Spark, dbt and Iceberg.",
+    "topics": [
+      "apache-iceberg",
+      "apache-spark",
+      "data-engineering",
+      "data-governance",
+      "dbt",
+      "healthcare",
+      "lakehouse"
+    ],
+    "pin": 5,
+    "dashboard": "https://yuqi-han.github.io/healthcare-cloud-data-platform/"
+  }
+]
