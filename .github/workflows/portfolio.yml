@@ -112,6 +112,12 @@ jobs:
               b.close()
           extra=(links|discovered)-set(urls)
           def test(u):
+              if u.startswith('https://github.com/Yuqi-Han/') and '/blob/' in u:
+                  try:
+                      assert b'<html' in fetch(u).lower()
+                  except Exception as exc:
+                      return f'FAIL {u} {exc}'
+                  return check(u.replace('https://github.com/Yuqi-Han/',raw).replace('/blob/','/',1))
               if u.lower().endswith(('.csv','.xlsx','.zip','.twbx','.json','.pdf','.html','.png','.gif')):
                   return check(u)
               try:
@@ -120,7 +126,10 @@ jobs:
               except Exception as exc:
                   return f'FAIL {u} {exc}'
           with ThreadPoolExecutor(max_workers=5) as pool:
-              failures=[x for x in pool.map(test,sorted(extra)) if x.startswith('FAIL')]
+              results=list(pool.map(test,sorted(extra)))
+              failures=[x for x in results if x.startswith('FAIL')]
+          for address, result in zip(sorted(extra),results):
+              print('EXTRA', address, result)
           print('Discovered',len(discovered),'live links and tested',len(extra),'additional addresses')
           for f in failures:
               print(f)
